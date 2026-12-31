@@ -335,7 +335,7 @@ def write_excel(history, runs):
     wn = wb.create_sheet("Notes")
     for line in [
         "Nguồn: HJNC, Berth Schedule List và Berth Schedule Chart (www.hjnc.co.kr). Mọi giờ là giờ Hàn Quốc.",
-        "File này được tạo lại sau mỗi lần chạy, đừng sửa tay. Dữ liệu gốc: hjnc_eta/data/history.csv.",
+        "File này được tạo lại sau mỗi lần chạy, đừng sửa tay. Dữ liệu gốc: BACAP_27/hjnc_eta/data/history.csv.",
         f"Initial ETA/ETD: giờ dự kiến ở lần đầu ghi nhận tàu khi ETA còn cách tối đa {INITIAL_DAYS} ngày. Cột First recorded cho biết lần ghi nhận đó là lúc nào.",
         "Adjusted ETA/ETD: mọi lần giờ dự kiến đổi sau Initial, kèm lúc phát hiện (seen). Lấy 6 giờ một lần, nên lúc đổi thật có thể sớm hơn tới khoảng 6 giờ.",
         "Final ETA: giờ dự kiến cuối cùng khi tàu còn Planned. Final ETD: giờ rời dự kiến cuối cùng trước khi Completion.",

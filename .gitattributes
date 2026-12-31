@@ -1,0 +1,2 @@
+# Giữ nguyên kiểu xuống dòng của file do GitHub ghi, để Windows không báo xung đột
+BACAP_27/hjnc_eta/data/*.csv -text

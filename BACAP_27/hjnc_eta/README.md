@@ -10,7 +10,7 @@ Xem số mới: đóng Excel, `git pull`, rồi mở lại file. Không chạy `
 
 ## Lấy lịch HJNC của một giai đoạn để so với mô hình
 
-    python hjnc_eta/extract.py --from 2027-01-13 --to 2027-01-20
+    python BACAP_27/hjnc_eta/extract.py --from 2027-01-13 --to 2027-01-20
 
 Ra file `HJNC_2027-01-13_2027-01-20.xlsx`: lịch dự định lúc đầu giai đoạn, lịch thật, và ETA/ETD đổi thế nào qua từng ngày. Chỉ đọc dữ liệu đã lưu nên chạy trên máy được.
 

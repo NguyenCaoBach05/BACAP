@@ -1,5 +1,5 @@
 # Tự động lưu lịch tàu HJNC 6 giờ một lần: 01:17, 07:17, 13:17, 19:17 giờ Hàn Quốc.
-# Mỗi lần chạy cập nhật hjnc_eta/data và hjnc_eta/HJNC_ETA_ATA.xlsx rồi tự commit vào repo.
+# Mỗi lần chạy cập nhật BACAP_27/hjnc_eta/data và BACAP_27/hjnc_eta/HJNC_ETA_ATA.xlsx rồi tự commit vào repo.
 # Chạy tay: tab Actions trên GitHub > Collect vessel schedule > Run workflow.
 # Tạm dừng: cùng trang đó > nút ba chấm > Disable workflow.
 name: Collect vessel schedule
@@ -9,7 +9,7 @@ on:
     - cron: "17 4,10,16,22 * * *"   # giờ UTC, giờ Hàn Quốc = UTC + 9
   workflow_dispatch:
   push:                             # đẩy code mới lên thì chạy luôn một lần
-    paths: ["hjnc_eta/*.py", ".github/workflows/collect-schedule.yml"]
+    paths: ["BACAP_27/hjnc_eta/*.py", ".github/workflows/collect-schedule.yml"]
 
 permissions:
   contents: write                   # chỉ để commit dữ liệu vào repo này
@@ -33,13 +33,13 @@ jobs:
 
       # Lỗi thì chờ 1 phút rồi thử lại một lần; lỗi tiếp thì báo đỏ để GitHub gửi email
       - name: Collect
-        run: python hjnc_eta/collect.py || (sleep 60 && python hjnc_eta/collect.py)
+        run: python BACAP_27/hjnc_eta/collect.py || (sleep 60 && python BACAP_27/hjnc_eta/collect.py)
 
       - name: Save to repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add hjnc_eta
+          git add BACAP_27/hjnc_eta
           if git diff --cached --quiet; then echo "Không có gì mới"; exit 0; fi
           git commit -m "HJNC schedule $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
           git pull --rebase

@@ -13,7 +13,7 @@
 
 ## Mô hình đang làm (từ 31/12/2026): `BACAP_27/`
 **Phần này mới hơn và được ưu tiên khi khác với phần bên dưới.** Từ mục "Đề tài" trở xuống là mô hình tháng 11
-(`bacap_pnc/`), giữ nguyên để làm baseline so sánh. Không sửa `bacap_pnc/` khi làm mô hình mới.
+(`BACAP_11/bacap_pnc/`), giữ nguyên để làm baseline so sánh. Không sửa `BACAP_11/` khi làm mô hình mới.
 
 Tài liệu gốc: Google Doc "Lab", các tab "Assumption and Notation", "Model Formulation" (công thức (1)–(17)), "Reference".
 Mô hình deterministic, time-invariant (không có chỉ số t), ô cầu cảng 10 m, bước 1 giờ, gán cẩu cụ thể,
@@ -31,7 +31,7 @@ số cẩu Feeder 1–2, Medium 2–4, Jumbo 4–6; d_ves theo LOA (≤200: 15 m
 lấy số lớn hơn của hai tàu rồi làm tròn lên ô 10 m.
 
 Quy tắc: đây là nghiên cứu khoa học, **không tự đặt số liệu**; mọi số trong bài phải có nguồn, chưa có thì ghi "chưa có".
-Dữ liệu thật: `hjnc_eta/` (HJNC, dữ liệu chính, GitHub Actions tự cập nhật). Đọc `hjnc_eta/README.md`; không sửa tay Excel, không chạy `collect.py` trên máy.
+Dữ liệu thật: `BACAP_27/hjnc_eta/` (HJNC, dữ liệu chính, GitHub Actions tự cập nhật). Đọc `BACAP_27/hjnc_eta/README.md`; không sửa tay Excel, không chạy `collect.py` trên máy.
 
 `BACAP_27/data/test_3_vessels.csv` là số tự đặt, chỉ để kiểm code. Trước khi đổi công thức phải hỏi Bách và đổi cả trong Doc.
 Code dùng PuLP 4 + HiGHS (PuLP 4 khai báo biến bằng `m.add_variable(...)`, khác các bản cũ).
@@ -59,7 +59,7 @@ cấu trúc: tổng quan → khó khăn thực tế (5 nhóm) → literature →
 - Ví dụ chuẩn trong tài liệu: M=10, H=24, Δ=50, L=500, Q=6, ρ=30; tàu A: a=2, l=250 (s=5), W=360,
   K={2,3,4} → h=6,4,3; x_{A,2,4,3}=1 nghĩa là unit 2–6, giờ 4–7, C_A=8; tàu A có 336 phương án hợp lệ.
 
-## Code: `bacap_pnc/`, môi trường ảo `bacap_pnc/.venv` (chạy trên dữ liệu thật PNC, Busan New Port)
+## Code: `BACAP_11/bacap_pnc/` (chạy trên dữ liệu thật PNC, Busan New Port)
 | File | Việc |
 |---|---|
 | `prepare_data.py` | `data/pnc_schedule_raw.csv` → `data/vessels_clean.csv` (thêm LOA, W, vị trí bến) |

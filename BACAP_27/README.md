@@ -1,7 +1,7 @@
 # BACAP_27: mô hình deterministic trên ô 10 m
 
 Mô hình time-invariant, công thức (1)–(17) trong Google Doc "Lab", tab "Model Formulation".
-Code tháng 11 nằm ở `../bacap_pnc`, giữ nguyên để làm baseline.
+Code tháng 11 nằm ở `../BACAP_11/bacap_pnc`, giữ nguyên để làm baseline.
 
 ## Cài đặt (một lần trên mỗi máy, gõ trong Terminal của VS Code)
 

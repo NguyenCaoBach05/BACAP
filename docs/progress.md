@@ -4,6 +4,15 @@ File này ghi tiến độ dự án để Claude trên claude.ai (Project "Semin
 
 ---
 
+## 31/12/2026 — Sắp xếp lại thư mục (Claude, claude.ai)
+
+- `hjnc_eta` dời vào `BACAP_27/hjnc_eta`; GitHub Actions đã đổi đường dẫn theo.
+- Đồ tháng 11 gom vào `BACAP_11/`: `bacap_pnc`, `bacap_pnc.zip`, 2 ảnh lịch 25/11, `BACAP_Monthly_Report.pptx` (chỉ ở máy, không đưa lên GitHub).
+- `BACAP_11/bacap_pnc/.venv` không dùng được sau khi dời, muốn chạy code tháng 11 thì tạo lại.
+- Các mục bên dưới viết trước lần sắp xếp này nên còn ghi đường dẫn cũ.
+
+---
+
 ## 31/12/2026 — Theo dõi ETA/ETD/ATA/ATD của HJNC, thư mục `hjnc_eta` (Claude, claude.ai)
 
 ### Đã làm
