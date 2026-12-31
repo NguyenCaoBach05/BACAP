@@ -4,6 +4,27 @@ File này ghi tiến độ dự án để Claude trên claude.ai (Project "Semin
 
 ---
 
+## 31/12/2026 — Theo dõi ETA/ETD/ATA/ATD của HJNC, thư mục `hjnc_eta` (Claude, claude.ai)
+
+### Đã làm
+1. Chốt HJNC là dữ liệu chính, vì có LOA, số cẩu từng tàu và giờ làm hàng thật.
+2. `hjnc_eta/collect.py`: lấy trang List và Chart của HJNC, lưu mọi thay đổi vào `data/history.csv`, tạo `HJNC_ETA_ATA.xlsx` với Initial / Adjusted / Final ETA và ETD, ATA (lúc Working), ATD (lúc Completion).
+3. `.github/workflows/collect-schedule.yml` giờ chạy script này, chỉ HJNC, 6 giờ một lần. `bacap_pnc/collect_data.py` không còn chạy tự động.
+
+4. Benchmark: dữ liệu HJNC từ 5/1/2027, thu thập tới hết 5/2/2027. `hjnc_eta/extract.py` lấy lịch dự định, lịch thật và các lần đổi lịch của một giai đoạn bất kỳ (ví dụ 13–20/1).
+5. Lưu cả vị trí đỗ trên Chart (1 pixel = 1,5 m, tự suy ra từ LOA). Mô hình chia cầu cảng liền mạch theo ô 10 m, không chia bến.
+
+### Cần nhớ
+- Giờ Planned của HJNC là giờ cập bến dự kiến (trùng ETB), không phải giờ tới khu neo.
+- `bacap_pnc/collect_data.py` gọi HJNC với `dateType=week`, nên chỉ nhận 7 ngày dù DAYS_BACK/DAYS_AHEAD đặt bao nhiêu.
+- Nguồn cho mô hình: cầu cảng 1,1 km, 3 berth (e-service.hjnc.co.kr/terminal/facility); 12 cẩu bờ, tầm với 70 m (…/terminal/equipment). Trang Chart lại chia 4 berth.
+
+### Kiểm tra
+- Phần tách dữ liệu khớp với cấu trúc thật của trang; các tình huống đổi lịch, mất lịch, lỡ lúc Working thử bằng số tự đặt.
+- Chưa chạy thật trên GitHub.
+
+---
+
 ## 31/12/2026 — Mô hình mới trên ô 10 m, thư mục `BACAP_27` (Claude, claude.ai)
 
 ### Đã làm

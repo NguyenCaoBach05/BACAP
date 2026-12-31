@@ -31,6 +31,8 @@ số cẩu Feeder 1–2, Medium 2–4, Jumbo 4–6; d_ves theo LOA (≤200: 15 m
 lấy số lớn hơn của hai tàu rồi làm tròn lên ô 10 m.
 
 Quy tắc: đây là nghiên cứu khoa học, **không tự đặt số liệu**; mọi số trong bài phải có nguồn, chưa có thì ghi "chưa có".
+Dữ liệu thật: `hjnc_eta/` (HJNC, dữ liệu chính, GitHub Actions tự cập nhật). Đọc `hjnc_eta/README.md`; không sửa tay Excel, không chạy `collect.py` trên máy.
+
 `BACAP_27/data/test_3_vessels.csv` là số tự đặt, chỉ để kiểm code. Trước khi đổi công thức phải hỏi Bách và đổi cả trong Doc.
 Code dùng PuLP 4 + HiGHS (PuLP 4 khai báo biến bằng `m.add_variable(...)`, khác các bản cũ).
 
