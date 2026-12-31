@@ -4,6 +4,13 @@ File này ghi tiến độ dự án để Claude trên claude.ai (Project "Semin
 
 ---
 
+## 31/12/2026 — Trang xem lịch HJNC (Claude, claude.ai)
+
+- `BACAP_27/hjnc_eta/index.html`: chọn giai đoạn, bấm qua từng ngày để xem lịch HJNC tại thời điểm đó và tàu nào bị dời. Đăng bằng GitHub Pages (nhánh `main`, thư mục gốc). `.nojekyll` để Pages không xử lý công thức trong `docs/`.
+- Đã thử bằng dữ liệu giả lập 104 lần lấy và dữ liệu thật tối 31/12.
+
+---
+
 ## 31/12/2026 — Sắp xếp lại thư mục (Claude, claude.ai)
 
 - `hjnc_eta` dời vào `BACAP_27/hjnc_eta`; GitHub Actions đã đổi đường dẫn theo.

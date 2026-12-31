@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lịch cầu bến HJNC</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:#f6f7f8;--card:#fff;--ink:#16202a;--ink2:#566270;--line:#dfe3e7;--line2:#eef0f2;--accent:#1f5fa8;
+ --plan:#dbe8f8;--planL:#2a78d6;--work:#fde3cb;--workL:#d9680f;--done:#d9ebda;--doneL:#3f8f4a;--shade:rgba(90,105,120,.10);--now:#b3261e}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#12161a;--card:#1a2026;--ink:#e8ecf0;--ink2:#a3aeb9;--line:#323b44;--line2:#262e35;--accent:#7db2f0;
+ --plan:#1d3654;--planL:#5b9ee8;--work:#4d2f14;--workL:#ee8a3c;--done:#1f3d25;--doneL:#62b56e;--shade:rgba(0,0,0,.28);--now:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:18px 18px 48px}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:16px;margin:26px 0 8px}
+p{margin:0}.muted{color:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;margin-top:14px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+label{font-size:13px;color:var(--ink2);display:grid;gap:3px}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 11px;min-height:36px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.asof{margin:16px 0 4px;font-size:18px;font-weight:650}
+.note{margin:8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 8px;font-size:13px;color:var(--ink2)}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid}
+.wrap{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.yax{flex:0 0 62px;position:relative;border-right:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.yax span{position:absolute;right:7px;transform:translateY(-50%);white-space:nowrap}
+.yax b{position:absolute;left:6px;right:4px;font-weight:500;line-height:1.2}
+.scroll{overflow-x:auto;flex:1}
+.plot{position:relative}
+.day{position:absolute;top:0;height:30px;border-left:1px solid var(--line);font-size:13px;padding:5px 7px;white-space:nowrap;overflow:hidden}
+.day.out{color:var(--ink2)}
+.v,.h{position:absolute;background:var(--line2)}.v.d{background:var(--line)}
+.shade{position:absolute;background:var(--shade)}
+.now{position:absolute;width:2px;background:var(--now);z-index:3}
+.now span{position:absolute;top:2px;left:5px;font-size:11px;color:var(--now);white-space:nowrap;background:var(--card);padding:0 3px;border-radius:3px}
+.ship{position:absolute;border:1px solid;border-left-width:4px;border-radius:4px;padding:2px 5px;overflow:hidden;font-size:11.5px;line-height:1.28;text-align:left;min-height:0;color:var(--ink);z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.ship:hover,.ship:focus-visible,.ship.hot{z-index:9;box-shadow:0 0 0 2px var(--ink)}
+.ship div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ship .n{font-weight:650;font-size:12px}
+.ship.chg{border-width:2px;border-left-width:4px;border-color:var(--ink)!important}
+.ship.out{opacity:.62}
+.tag{display:inline-block;background:var(--ink);color:var(--card);border-radius:3px;padding:0 4px;font-weight:650;font-size:11px}
+.plan{background:var(--plan);border-color:var(--planL)}.work{background:var(--work);border-color:var(--workL)}.done{background:var(--done);border-color:var(--doneL)}
+.ghost{position:absolute;border:1.5px dashed var(--ink2);border-radius:4px;z-index:1;font-size:11px;color:var(--ink2);padding:1px 4px;overflow:hidden;white-space:nowrap}
+svg.ln{position:absolute;left:0;top:0;pointer-events:none;z-index:4}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.22);max-width:330px;display:none}
+#tip b{font-size:14px}#tip table{border-collapse:collapse;margin-top:4px}#tip td{padding:1px 10px 1px 0;vertical-align:top}#tip td:first-child{color:var(--ink2);white-space:nowrap}
+.tb{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.tb table{border-collapse:collapse;width:100%;font-size:13.5px}
+.tb th,.tb td{padding:7px 11px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tb th{color:var(--ink2);font-weight:600}.tb tbody tr:hover{background:var(--line2)}
+.tb td.r,.tb th.r{text-align:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-size:16px;font-weight:650;margin:26px 0 8px}
+.foot{margin-top:26px;font-size:13px;color:var(--ink2);display:grid;gap:4px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Lịch cầu bến HJNC</h1>
+<p class="muted">Xem HJNC xếp lịch thế nào tại từng thời điểm, và lịch đã bị đổi ra sao. Giờ Hàn Quốc.</p>
+
+<div class="bar">
+  <label>Từ ngày<input type="date" id="from"></label>
+  <label>Tới ngày<input type="date" id="to"></label>
+  <div class="grp"><button id="w7">7 ngày</button></div>
+</div>
+
+<div class="bar">
+  <div><p class="muted" style="font-size:13px;margin-bottom:3px">Xem lịch như HJNC thấy lúc 00:00 ngày</p><div class="grp" id="days"></div></div>
+</div>
+<div class="bar">
+  <div class="grp">
+    <button id="pd">« Lùi 1 ngày</button><button id="pr">‹ Lần lấy trước</button>
+    <button id="nr">Lần lấy sau ›</button><button id="nd">Tới 1 ngày »</button><button id="last">Mới nhất</button>
+  </div>
+  <div class="grp" role="group" aria-label="So với">
+    <span class="muted" style="font-size:13px">So với</span>
+    <button id="cs">Đầu giai đoạn</button><button id="cp">Bước ngay trước</button>
+  </div>
+</div>
+
+<p class="asof" id="asof" aria-live="polite">Đang tải dữ liệu…</p>
+<p class="muted" id="sum"></p>
+<div id="msg"></div>
+<div class="legend">
+  <span><i class="plan"></i>Planned</span><span><i class="work"></i>Working</span><span><i class="done"></i>Completion</span>
+  <span><i style="border:2px solid var(--ink)"></i>Bị dời lịch, số trong nhãn là ETA lệch</span>
+  <span><i style="border:1.5px dashed var(--ink2)"></i>Chỗ cũ</span>
+  <span><i style="background:var(--shade);border-color:transparent"></i>Ngoài giai đoạn</span>
+</div>
+<div class="wrap"><div class="yax" id="yax"></div><div class="scroll" id="scroll"><div class="plot" id="plot"></div></div></div>
+
+<h2 id="chgT">Thay đổi</h2>
+<div class="tb" id="chg"></div>
+<details><summary>Toàn bộ lịch đang xem, dạng bảng</summary><div class="tb" id="all"></div></details>
+
+<div class="foot">
+  <p>Nguồn: <a href="https://www.hjnc.co.kr/esvc/vessel/berthScheduleG?lang=en">Berth Schedule của HJNC</a>, GitHub lấy khoảng 6 giờ một lần. Lúc đổi thật có thể sớm hơn lúc ghi nhận tới khoảng 6 giờ.</p>
+  <p>ETA ở đây là giờ cập bến dự kiến, không phải giờ tới khu neo. Tàu đã cập thì hiện ATA.</p>
+  <p>Vị trí (m) đọc từ biểu đồ của HJNC, 1 pixel = 1,5 m, tỉ lệ suy ra từ chiều dài tàu. Mốc 0 ở phía bến #04.</p>
+</div>
+</main>
+<div id="tip"></div>
+<script>
+"use strict";
+const RAW="https://raw.githubusercontent.com/NguyenCaoBach05/BACAP/main/BACAP_27/hjnc_eta/data/";
+const HR=36e5,DAY=24*HR,QUAY=1100,MPP=1.5,PH=640,TOP=30,ROW=66;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// moi gio deu coi nhu UTC de khong phu thuoc mui gio cua may dang xem
+const P=s=>s?Date.parse(s.slice(0,16).replace(" ","T")+":00Z"):null;
+const p2=n=>String(n).padStart(2,"0");
+const dm=t=>{const d=new Date(t);return d.getUTCDate()+"/"+(d.getUTCMonth()+1)};
+const hm=t=>{const d=new Date(t);return p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())};
+const dh=t=>t==null?"":dm(t)+" "+hm(t);
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const d0=t=>Math.floor(t/DAY)*DAY;
+const sh=h=>(h>0?"+":h<0?"−":"")+String(Math.round(Math.abs(h)*10)/10).replace(".",",")+"h";
+const WD=["CN","T2","T3","T4","T5","T6","T7"],ST={plan:"Planned",work:"Working",done:"Completion"};
+
+function csv(txt){
+  const out=[];let row=[],c="",q=false;txt=txt.replace(/^\uFEFF/,"");
+  for(let i=0;i<txt.length;i++){const x=txt[i];
+    if(q){if(x=='"'){if(txt[i+1]=='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x=='"')q=true;else if(x==","){row.push(c);c=""}
+    else if(x=="\n"){row.push(c);c="";if(row.length>1)out.push(row);row=[]}
+    else if(x!="\r")c+=x}
+  if(c||row.length){row.push(c);if(row.length>1)out.push(row)}
+  const h=out.shift();return out.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||""])));
+}
+async function get(f){
+  for(const u of [RAW+f+"?t="+Math.floor(Date.now()/6e4),"data/"+f]){
+    try{const r=await fetch(u);if(r.ok)return csv(await r.text())}catch(e){}}
+  throw Error(f);
+}
+
+let H=new Map(),RUNS=[],S={from:0,to:0,t:0,step:"day",cmp:"start"};
+function load(hist,runs){
+  RUNS=runs.map(r=>P(r.run_at)).sort((a,b)=>a-b);H=new Map();
+  for(const r of hist){
+    const o={v:r.voy_no,seen:P(r.seen_at),gone:r.event=="gone",st:r.status,a:P(r.ata_col),d:P(r.atd_col),ws:P(r.work_start),we:P(r.work_end),
+      name:r.name,op:r.operator,sv:r.service,loa:+r.loa_m||null,g:+r.cranes||null,vol:[+r.dis,+r.load,+r.shift],
+      y0:r.chart_from?+r.chart_from*MPP:null,y1:r.chart_to?+r.chart_to*MPP:null};
+    if(!H.has(o.v))H.set(o.v,[]);H.get(o.v).push(o)}
+}
+function asOf(t){const m=new Map();for(const [v,a] of H){let x=null;for(const r of a)if(r.seen<=t)x=r;if(x&&!x.gone)m.set(v,x)}return m}
+const first=()=>RUNS[0],lastR=()=>RUNS[RUNS.length-1],clamp=t=>Math.min(Math.max(t,first()),lastR());
+const runAt=t=>RUNS.filter(r=>r<=t).pop();
+function move(kind,dir){
+  if(kind=="day"){const x=dir>0?d0(S.t)+DAY:(S.t>d0(S.t)?d0(S.t):S.t-DAY);return clamp(x)}
+  const cur=runAt(S.t),i=RUNS.indexOf(cur);return RUNS[Math.min(Math.max(i+dir,0),RUNS.length-1)]}
+function baseTime(){
+  if(S.cmp=="start")return clamp(S.from);
+  return move(S.step,-1)}
+const inP=r=>r&&r.a>=S.from&&r.a<S.to;
+
+function diff(c,b){                       // so mot tau giua hai thoi diem
+  if(c&&!b)return{kind:"new"};if(b&&!c)return{kind:"gone"};
+  const x={kind:"same",da:(c.a-b.a)/HR,dd:(c.d-b.d)/HR,more:[]};
+  if(c.y0!=null&&b.y0!=null&&Math.abs(c.y0-b.y0)>=3)x.pos=[b.y0,b.y1,c.y0,c.y1];
+  if(c.g&&b.g&&c.g!=b.g)x.more.push(`Cẩu ${b.g} → ${c.g}`);
+  if(c.vol.join()!=b.vol.join())x.more.push(`Khối lượng ${b.vol.join("/")} → ${c.vol.join("/")}`);
+  if(b.st=="plan"&&c.st!="plan")x.kind="berthed";
+  else if(x.da||x.dd||x.pos)x.kind="moved";
+  else if(x.more.length)x.kind="info";
+  return x}
+
+function draw(){
+  const {from,to,t}=S,cur=asOf(t),bt=baseTime(),base=asOf(bt),same=runAt(bt)==runAt(t);
+  const x0=from-12*HR,x1=to+2*DAY,box=$("scroll").clientWidth||900,W=Math.max(box,(x1-x0)/HR*7.6),X=q=>(q-x0)/(x1-x0)*W;
+  const hit=r=>r&&r.a<x1&&r.d>x0;
+  const ids=[...new Set([...cur.keys(),...base.keys()])].filter(v=>hit(cur.get(v))||hit(base.get(v)));
+  const items=ids.map(v=>({v,c:cur.get(v),b:base.get(v),x:diff(cur.get(v),base.get(v))})).sort((p,q)=>(p.c||p.b).a-(q.c||q.b).a);
+
+  // hang duoi: tau chua co vi tri, tau o cang khac
+  const place={},lanes=[["Chưa có vị trí",r=>r.y0==null],["Cảng khác (OT)",r=>r.y0!=null&&r.y0>=QUAY]];
+  let y=TOP+PH;const extra=[];
+  for(const [nm,f] of lanes){const rows=[],L=items.filter(i=>i.c&&hit(i.c)&&f(i.c));if(!L.length)continue;
+    for(const i of L){let k=rows.findIndex(e=>e<=i.c.a);if(k<0){k=rows.length;rows.push(0)}rows[k]=Math.max(i.c.d,i.c.a+10*HR);place[i.v]=[y+6+k*ROW,ROW-6]}
+    extra.push([nm,y,rows.length*ROW+10]);y+=rows.length*ROW+10}
+  const HT=y,Y=m=>TOP+m/QUAY*PH;
+  const pos=r=>r.y0!=null&&r.y0<QUAY?[Y(r.y0),(r.y1-r.y0)/QUAY*PH]:null;
+
+  let h="",ln="";
+  for(const [a,b] of [[x0,from],[to,x1]])h+=`<div class="shade" style="left:${X(a)}px;width:${X(b)-X(a)}px;top:0;height:${HT}px"></div>`;
+  for(let q=d0(x0);q<x1;q+=6*HR){if(q<x0)continue;const D=q%DAY==0;h+=`<div class="v${D?" d":""}" style="left:${X(q)}px;top:${D?0:TOP}px;width:1px;height:${HT-(D?0:TOP)}px"></div>`;
+    if(D)h+=`<div class="day${q<from||q>=to?" out":""}" style="left:${X(q)}px;width:${Math.min(X(q+DAY),W)-X(q)}px">${WD[new Date(q).getUTCDay()]} ${dm(q)}</div>`}
+  let ya="";
+  for(let m=0;m<=QUAY;m+=100){h+=`<div class="h" style="top:${Y(m)}px;left:0;width:${W}px;height:1px"></div>`;ya+=`<span style="top:${Y(m)+(m==0?8:m==QUAY?-8:0)}px">${m} m</span>`}
+  for(const [nm,yy] of extra){h+=`<div class="h" style="top:${yy}px;left:0;width:${W}px;height:1px;background:var(--line)"></div>`;ya+=`<b style="top:${yy+10}px">${nm}</b>`}
+  if(t>=x0&&t<=x1)h+=`<div class="now" style="left:${X(t)}px;top:${TOP}px;height:${HT-TOP}px"><span>đang xem</span></div>`;
+
+  for(const i of items){const {c,b,x}=i;
+    const gp=b&&pos(b);
+    if(!same&&gp&&hit(b)&&(x.kind=="moved"||x.kind=="gone")){
+      const L=X(b.a),w=X(b.d)-L;
+      h+=`<div class="ghost" style="left:${L}px;top:${gp[0]}px;width:${w}px;height:${gp[1]}px">${x.kind=="gone"?esc(b.name)+": mất khỏi lịch":""}</div>`;
+      const cp=c&&hit(c)&&pos(c);if(cp&&(x.da||x.pos))ln+=`<line x1="${L}" y1="${gp[0]+gp[1]/2}" x2="${X(c.a)}" y2="${cp[0]+cp[1]/2}" stroke="var(--ink)" stroke-width="1.5" marker-end="url(#ar)"/>`}
+    if(!c||!hit(c))continue;
+    const pp=pos(c)||place[i.v],L=X(c.a),w=Math.max(X(c.d)-L-2,6),wide=w>122,mv=!same&&x.kind=="moved";
+    const k=c.st=="plan"?"ETA":"ATA",e=c.st=="done"?"ATD":"ETD";
+    const tag=mv?(x.da?`${sh(x.da)}`:x.dd?`ETD ${sh(x.dd)}`:"đổi chỗ"):!same&&x.kind=="new"?"mới":"";
+    const lines=[`<div class="n">${tag?`<span class="tag">${tag}</span> `:""}${esc(c.name)}</div>`];
+    if(wide)lines.push(`<div>${k} ${dh(c.a)}</div>`,`<div>${e} ${dh(c.d)}</div>`);
+    else lines.push(`<div>${hm(c.a)}–${hm(c.d)}</div>`);
+    const vol=c.vol.some(Boolean)?c.vol.join("/"):"chưa có KL";
+    if(wide)lines.push(`<div>${c.g?c.g+" cẩu · ":""}${vol}</div>`);else lines.push(`<div>${c.g?c.g+" cẩu":""}</div>`,`<div>${vol}</div>`);
+    h+=`<button class="ship ${c.st}${mv?" chg":""}${inP(c)||(c.a<from&&c.d>from)?"":" out"}" data-v="${esc(i.v)}" style="left:${L}px;top:${pp[0]}px;width:${w}px;height:${Math.max(pp[1]-2,14)}px">${lines.join("")}</button>`}
+  const pl=$("plot");pl.style.width=W+"px";pl.style.height=HT+"px";$("yax").style.height=HT+"px";$("yax").innerHTML=ya;
+  pl.innerHTML=h+`<svg class="ln" width="${W}" height="${HT}"><defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--ink)"/></marker></defs>${ln}</svg>`;
+
+  // chu phia tren
+  $("asof").textContent=`Lịch lúc ${dh(t)}`+(runAt(t)!=t?` (theo lần lấy ${dh(runAt(t))})`:"");
+  const inn=items.filter(i=>inP(i.c)),mv=items.filter(i=>i.x.kind=="moved");
+  $("sum").textContent=`${inn.length} tàu có ETA trong giai đoạn ${dm(from)} – ${dm(to)}. `+(same?"Đây là mốc đầu tiên, chưa có gì để so.":`So với lịch lúc ${dh(bt)}: ${mv.length} tàu bị dời.`);
+  let ms="";
+  if(from<first())ms+=`<p class="note">Bắt đầu theo dõi từ ${dh(first())}. Trước đó không có lịch đã lưu.</p>`;
+  if(from>lastR())ms+=`<p class="note">Giai đoạn này chưa tới. Đang hiện lịch mới nhất, và mỗi lần chỉ lấy trước 14 ngày nên có thể còn thiếu tàu.</p>`;
+  else if(t+14*DAY<to)ms+=`<p class="note">Mỗi lần chỉ lấy trước 14 ngày, nên phần cuối giai đoạn có thể còn thiếu tàu.</p>`;
+  if(!items.some(i=>i.c))ms=`<p class="note">Chưa có lịch cho giai đoạn này. Dữ liệu lấy trước tối đa 14 ngày, nên tàu đầu tiên sẽ hiện từ khoảng ${dm(from-14*DAY)}.</p>`;
+  $("msg").innerHTML=ms;
+
+  // bang thay doi
+  const ch=same?[]:items.filter(i=>i.x.kind!="same"&&(inP(i.c)||inP(i.b)||i.x.kind!="new"));
+  const NM={moved:"Bị dời",berthed:"Đã cập bến",info:"Đổi thông tin",new:"Mới xuất hiện",gone:"Mất khỏi lịch"},ord=["moved","gone","new","berthed","info"];
+  ch.sort((a,b)=>ord.indexOf(a.x.kind)-ord.indexOf(b.x.kind));
+  $("chgT").textContent=same?"Thay đổi":`Thay đổi so với lịch lúc ${dh(bt)}`;
+  const ar=(o,n)=>o==null?dh(n):n==null?dh(o):o==n?dh(n):`${dh(o)} → ${dh(n)}`;
+  $("chg").innerHTML=ch.length?`<table><thead><tr><th>Tàu</th><th>Loại</th><th>ETA / ATA</th><th class="r">Lệch</th><th>ETD / ATD</th><th class="r">Lệch</th><th>Vị trí (m)</th><th>Khác</th></tr></thead><tbody>`+
+    ch.map(({v,c,b,x})=>`<tr data-v="${esc(v)}"><td>${esc((c||b).name)}</td><td>${NM[x.kind]}</td><td>${ar(b&&b.a,c&&c.a)}</td><td class="r">${x.da?sh(x.da):""}</td><td>${ar(b&&b.d,c&&c.d)}</td><td class="r">${x.dd?sh(x.dd):""}</td><td>${x.pos?`${Math.round(x.pos[0])}–${Math.round(x.pos[1])} → ${Math.round(x.pos[2])}–${Math.round(x.pos[3])}`:""}</td><td>${(x.more||[]).join("; ")}</td></tr>`).join("")+"</tbody></table>"
+    :`<p style="padding:12px 14px" class="muted">${same?"Bấm sang ngày sau để xem lịch bị đổi thế nào.":"Không có thay đổi nào."}</p>`;
+  $("all").innerHTML=`<table><thead><tr><th>Tàu</th><th>Mã chuyến</th><th>Trạng thái</th><th>ETA / ATA</th><th>ETD / ATD</th><th class="r">LOA (m)</th><th>Vị trí (m)</th><th class="r">Cẩu</th><th class="r">Dỡ</th><th class="r">Xếp</th><th class="r">Đảo</th></tr></thead><tbody>`+
+    items.filter(i=>i.c&&hit(i.c)).map(({v,c})=>`<tr data-v="${esc(v)}"><td>${esc(c.name)}</td><td>${esc(v)}</td><td>${ST[c.st]}</td><td>${dh(c.a)}</td><td>${dh(c.d)}</td><td class="r">${c.loa||""}</td><td>${c.y0!=null?Math.round(c.y0)+"–"+Math.round(c.y1):""}</td><td class="r">${c.g||""}</td>${c.vol.map(q=>`<td class="r">${q}</td>`).join("")}</tr>`).join("")+"</tbody></table>";
+
+  // nut
+  let ds="";for(let q=from;q<=to;q+=DAY)ds+=`<button data-d="${q}" aria-pressed="${q==t}" ${q<first()||q>lastR()?"disabled":""}>${dm(q)}</button>`;$("days").innerHTML=ds;
+  $("pd").disabled=$("pr").disabled=runAt(t)==first();$("nd").disabled=$("nr").disabled=runAt(t)==lastR();
+  $("last").setAttribute("aria-pressed",t==lastR());
+  $("cs").setAttribute("aria-pressed",S.cmp=="start");$("cp").setAttribute("aria-pressed",S.cmp=="prev");
+  $("from").value=iso(from);$("to").value=iso(to);
+  history.replaceState(null,"",`#from=${iso(from)}&to=${iso(to)}&t=${new Date(t).toISOString().slice(0,16)}&cmp=${S.cmp}`);
+  draw.items=new Map(items.map(i=>[i.v,i]));draw.same=same;
+}
+function setPeriod(a,b){if(!(b>a))b=a+7*DAY;if(b-a>31*DAY)b=a+31*DAY;S.from=a;S.to=b;S.t=clamp(a);draw()}
+function go(k,d){S.t=move(k,d);S.step=k;draw()}
+$("from").onchange=e=>{const a=P(e.target.value+" 00:00");if(a!=null)setPeriod(a,a+(S.to-S.from))};
+$("to").onchange=e=>{const b=P(e.target.value+" 00:00");if(b!=null)setPeriod(S.from,b)};
+$("w7").onclick=()=>setPeriod(S.from,S.from+7*DAY);
+$("days").onclick=e=>{const d=e.target.dataset.d;if(d){S.t=+d;S.step="day";draw()}};
+$("pd").onclick=()=>go("day",-1);$("nd").onclick=()=>go("day",1);$("pr").onclick=()=>go("run",-1);$("nr").onclick=()=>go("run",1);
+$("last").onclick=()=>{S.t=lastR();S.step="run";draw()};
+$("cs").onclick=()=>{S.cmp="start";draw()};$("cp").onclick=()=>{S.cmp="prev";draw()};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>RUNS.length&&draw(),150)});
+
+const tip=$("tip");
+function show(v,x,y){const i=draw.items.get(v);if(!i)return;const c=i.c||i.b,o=i.x,r=[];
+  const add=(k,z)=>z&&r.push(`<tr><td>${k}</td><td>${z}</td></tr>`),old=(d,q)=>!draw.same&&d?` (trước là ${dh(q)}, ${sh(d)})`:"";
+  add("Mã chuyến",esc(v));add("Trạng thái",ST[c.st]);
+  add(c.st=="plan"?"ETA":"ATA",dh(c.a)+old(o.da,i.b&&i.b.a));add(c.st=="done"?"ATD":"ETD",dh(c.d)+old(o.dd,i.b&&i.b.d));
+  add("Làm hàng",c.ws?dh(c.ws)+" → "+(c.we?dh(c.we):"đang làm"):"");
+  add("LOA",c.loa?c.loa+" m":"");add("Vị trí",c.y0!=null?`${Math.round(c.y0)}–${Math.round(c.y1)} m`+(o.pos&&!draw.same?` (trước là ${Math.round(o.pos[0])}–${Math.round(o.pos[1])} m)`:""):"chưa có");
+  add("Số cẩu",c.g||"chưa có");add("Dỡ/xếp/đảo",c.vol.some(Boolean)?c.vol.join(" / "):"chưa có");add("Hãng, tuyến",esc(c.op+", "+c.sv));
+  if(!draw.same&&o.more&&o.more.length)add("Cũng đổi",o.more.join("<br>"));
+  tip.innerHTML=`<b>${esc(c.name)}</b><table>${r.join("")}</table>`;tip.style.display="block";
+  const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(6,Math.min(x+14,innerWidth-w-8))+"px";tip.style.top=Math.max(6,y+16+h>innerHeight?y-h-12:y+16)+"px"}
+const hide=()=>tip.style.display="none";
+$("plot").addEventListener("mousemove",e=>{const s=e.target.closest(".ship");s?show(s.dataset.v,e.clientX,e.clientY):hide()});
+$("plot").addEventListener("mouseleave",hide);
+$("plot").addEventListener("focusin",e=>{const s=e.target.closest(".ship");if(s){const b=s.getBoundingClientRect();show(s.dataset.v,b.left,b.top+20)}});
+$("plot").addEventListener("focusout",hide);
+for(const id of ["chg","all"]){const hot=(e,on)=>{const r=e.target.closest("tr[data-v]");document.querySelectorAll(".ship.hot").forEach(s=>s.classList.remove("hot"));if(r&&on)document.querySelectorAll(".ship").forEach(s=>s.dataset.v==r.dataset.v&&s.classList.add("hot"))};
+  $(id).addEventListener("mouseover",e=>hot(e,1));$(id).addEventListener("mouseleave",e=>hot(e,0));
+  $(id).addEventListener("click",e=>{const r=e.target.closest("tr[data-v]");const s=r&&[...document.querySelectorAll(".ship")].find(s=>s.dataset.v==r.dataset.v);if(s)s.scrollIntoView({behavior:"smooth",block:"center",inline:"center"})})}
+
+(async()=>{
+  try{const [a,b]=await Promise.all([get("history.csv"),get("runs.csv")]);load(a,b)}
+  catch(e){$("asof").textContent="Không tải được dữ liệu. Kiểm tra mạng rồi tải lại trang.";return}
+  const q=new URLSearchParams(location.hash.slice(1)),f=P((q.get("from")||"")+" 00:00"),g=P((q.get("to")||"")+" 00:00");
+  if(f&&g&&g>f){S.from=f;S.to=Math.min(g,f+31*DAY);S.t=clamp(q.get("t")?P(q.get("t")):f);S.cmp=q.get("cmp")=="prev"?"prev":"start"}
+  else{S.from=d0(Date.now()+9*HR);S.to=S.from+7*DAY;S.t=lastR();S.step="run"}
+  draw();
+})();
+</script>
+</body>
+</html>
