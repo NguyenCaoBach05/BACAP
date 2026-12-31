@@ -11,7 +11,7 @@ File này ghi tiến độ dự án để Claude trên claude.ai (Project "Semin
 2. `hjnc_eta/collect.py`: lấy trang List và Chart của HJNC, lưu mọi thay đổi vào `data/history.csv`, tạo `HJNC_ETA_ATA.xlsx` với Initial / Adjusted / Final ETA và ETD, ATA (lúc Working), ATD (lúc Completion).
 3. `.github/workflows/collect-schedule.yml` giờ chạy script này, chỉ HJNC, 6 giờ một lần. `bacap_pnc/collect_data.py` không còn chạy tự động.
 
-4. Benchmark: dữ liệu HJNC từ 5/1/2027, thu thập tới hết 5/2/2027. `hjnc_eta/extract.py` lấy lịch dự định, lịch thật và các lần đổi lịch của một giai đoạn bất kỳ (ví dụ 13–20/1).
+4. Benchmark: dữ liệu HJNC từ 5/1/2027, thu thập tới hết 5/3/2027 (2 tháng). `hjnc_eta/extract.py` lấy lịch dự định, lịch thật và các lần đổi lịch của một giai đoạn bất kỳ (ví dụ 13–20/1).
 5. Lưu cả vị trí đỗ trên Chart (1 pixel = 1,5 m, tự suy ra từ LOA). Mô hình chia cầu cảng liền mạch theo ô 10 m, không chia bến.
 
 ### Cần nhớ

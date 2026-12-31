@@ -14,4 +14,4 @@ Xem số mới: đóng Excel, `git pull`, rồi mở lại file. Không chạy `
 
 Ra file `HJNC_2027-01-13_2027-01-20.xlsx`: lịch dự định lúc đầu giai đoạn, lịch thật, và ETA/ETD đổi thế nào qua từng ngày. Chỉ đọc dữ liệu đã lưu nên chạy trên máy được.
 
-Dữ liệu dùng để benchmark: từ 5/1/2027. Thu thập tới hết 5/2/2027 (`END_DATE` trong `collect.py`).
+Dữ liệu dùng để benchmark: từ 5/1/2027. Thu thập tới hết 5/3/2027 (2 tháng) (`END_DATE` trong `collect.py`).

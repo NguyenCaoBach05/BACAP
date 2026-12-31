@@ -30,7 +30,7 @@ EXCEL = os.path.join(HERE, "HJNC_ETA_ATA.xlsx")
 # ============================ CAU HINH ============================
 INITIAL_DAYS = 5     # Initial ETA/ETD = lan dau thay tau khi ETA con cach toi da 5 ngay
 DAYS_BACK = 5        # lay ca tau da xong trong 5 ngay gan nhat, de kip ghi ATD
-END_DATE = "2027-02-05"   # ngay thu thap cuoi cung
+END_DATE = "2027-03-05"   # ngay thu thap cuoi cung
 DAYS_AHEAD = 14      # lay xa hon 5 ngay de van theo duoc tau bi doi lich ra xa
 # ==================================================================
 
