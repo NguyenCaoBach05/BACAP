@@ -10,7 +10,7 @@ Cach dung (trong venv da cai requirements):
 Luong chay:
   1. Moi terminal -> mot ham "cao" tra ve bang theo CHUNG MOT schema (SCHEMA ben duoi).
   2. Moi lan cao luu nguyen ban vao data/raw/<TML>_<YYYYMMDD_HHMM>.csv (khong bao gio ghi de).
-  3. Gop vao data/vessels_master.csv theo khoa  terminal + code (code = ma tau/chuyen day du).
+  3. Gop vao data/vessels_master.csv theo khoa  terminal + code + name (code = ma tau/chuyen day du).
        - chuyen chua co      -> them moi, first_seen = bay gio
        - chuyen da co        -> lay ban MOI NHAT (ETB/ETD/khoi luong co the doi), cap nhat last_updated
        - chuyen khong con trong lan cao nay -> GIU NGUYEN (tau da roi bang van la du lieu that)
@@ -37,7 +37,7 @@ import pandas as pd
 
 # ============================ CONFIG (sua o day) ============================
 TERMINALS = ["PNC", "HJNC", "PNIT", "HPNT"]  # BCT di qua file Excel thu cong (xem --manual)
-DAYS_BACK = 1          # lay tu (hom nay - DAYS_BACK) ...
+DAYS_BACK = 5          # lay tu (hom nay - DAYS_BACK) ...
 DAYS_AHEAD = 10        # ... den (hom nay + DAYS_AHEAD)
 PAUSE_S = 2.0          # nghi giua cac trang cho lich su
 TIMEOUT_S = 30
@@ -47,7 +47,15 @@ SCHEMA = ["terminal", "code", "name", "operator", "service", "etb", "etd",
           "berth", "dis", "load", "shift"]
 MASTER = "data/vessels_master.csv"
 MASTER_COLS = SCHEMA + ["first_seen", "last_updated"]
-KEY = ["terminal", "code"]
+KEY = ["terminal", "code", "name"]     # co ca ten tau, vi hai tau co the trung ma chuyen (vd 2608E-2608E cua HJNC)
+
+# Cot them, CHI luu trong data/raw (khong dua vao kho tong). Hien chi co HJNC:
+#   voy_no      ma chuyen cua cang, moi chuyen mot ma
+#   status      plan / work / done
+#   ata         cot ATA tren trang: plan = gio du kien (tron gio), work va done = gio that. Co ve la gio cap ben
+#   work_start, work_end   gio bat dau va gio xong lam hang (trong neu chua co)
+#   yard_close  han dong bai xuat
+EXTRA = ["voy_no", "status", "ata", "work_start", "work_end", "yard_close"]
 
 URL = {
     "PNC": "https://svc.pncport.com/eng/CMS/Ship/Info.pnc?mCode=MN014",
@@ -107,7 +115,10 @@ def finish(df, terminal):
     df = df[(df["code"] != "") & df["etb"].notna()].copy()
     df["etb"] = pd.to_datetime(df["etb"]).dt.strftime("%Y-%m-%d %H:%M")
     df["etd"] = pd.to_datetime(df["etd"], errors="coerce").dt.strftime("%Y-%m-%d %H:%M").fillna("")
-    return df[SCHEMA].drop_duplicates(KEY, keep="last").reset_index(drop=True)
+    extra = [c for c in EXTRA if c in df.columns]
+    for c in extra:
+        df[c] = df[c].map(lambda v: "" if v is None or pd.isna(v) else str(v).strip())
+    return df[SCHEMA + extra].drop_duplicates(KEY, keep="last").reset_index(drop=True)
 
 
 def find_col(cols, *needles):
@@ -176,6 +187,8 @@ def parse_hjnc_json(payload, ref):
         "etd": parse_dt(r.get("ATD") or r.get("ETD"), ref),
         "berth": r.get("BERTH_NO"),
         "dis": r.get("DIS_QTY"), "load": r.get("LOAD_QTY"), "shift": r.get("SHIFT_QTY"),
+        "voy_no": r.get("VOY_NO"), "status": r.get("STATUS"), "ata": r.get("ATA"),
+        "work_start": r.get("ATW"), "work_end": r.get("ATC"), "yard_close": r.get("YARD_CLOSE"),
     } for r in rows])
     return finish(out, "HJNC") if len(out) else pd.DataFrame(columns=SCHEMA)
 
@@ -298,11 +311,11 @@ def merge_into_master(master, new):
     """Tra ve (master moi, so dong them, so dong cap nhat, so dong khong doi). Ban moi nhat thang."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     new = new.astype(str)
-    idx = {(r.terminal, r.code): i for i, r in master.iterrows()}
+    idx = {(r.terminal, r.code, r["name"]): i for i, r in master.iterrows()}
     added = updated = same = 0
     rows = master.to_dict("records")
     for r in new.to_dict("records"):
-        k = (r["terminal"], r["code"])
+        k = (r["terminal"], r["code"], r["name"])
         if k not in idx:
             rows.append({**r, "first_seen": now, "last_updated": now})
             idx[k] = len(rows) - 1

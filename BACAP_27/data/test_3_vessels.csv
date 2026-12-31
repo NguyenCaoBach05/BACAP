@@ -1,0 +1,4 @@
+vessel,type,LOA_m,W_moves,a_hour
+A,Feeder,180,240,0
+B,Medium,250,360,1
+C,Feeder,150,120,2

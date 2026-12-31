@@ -4,6 +4,23 @@ File này ghi tiến độ dự án để Claude trên claude.ai (Project "Semin
 
 ---
 
+## 31/12/2026 — Mô hình mới trên ô 10 m, thư mục `BACAP_27` (Claude, claude.ai)
+
+### Đã làm
+1. Viết mô hình deterministic, time-invariant theo công thức (1)–(17) trong Google Doc "Lab", tab "Model Formulation": `data.py`, `model.py`, `check.py`, `plot.py`, `run.py`. Dùng PuLP + HiGHS.
+2. Thêm mục "Mô hình đang làm" vào `CLAUDE.md`. Code tháng 11 (`bacap_pnc`) không đổi, dùng làm baseline.
+
+### Kiểm tra (đều là số tự đặt, không dùng trong bài báo)
+- Ca mẫu 3 tàu: tổng 12 giờ, tối ưu.
+- 40 ca ngẫu nhiên 3 tàu: kết quả bằng đúng cách liệt kê hết mọi phương án.
+- Cố tình làm sai lịch theo 4 kiểu: `check.py` đều bắt được.
+- 5 tàu giải xong trong 0,3 giây; 10 tàu sau 60 giây có lịch hợp lệ nhưng chưa chứng minh được tối ưu.
+
+### Chưa làm
+- Chưa chạy trên Windows của Bách. Chưa có dữ liệu thật cho mô hình mới.
+
+---
+
 ## 25/11/2026 — Biểu đồ tương tác + chỉ lưu file khi cần (Claude, claude.ai)
 
 ### Đã làm

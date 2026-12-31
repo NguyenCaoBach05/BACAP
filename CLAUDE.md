@@ -11,6 +11,29 @@
   chốt một câu cần nhớ và điều dễ nhầm.
 - Văn bản gửi giáo sư: tiếng Việt trang trọng. Tiêu đề trong tài liệu: tiếng Anh.
 
+## Mô hình đang làm (từ 31/12/2026): `BACAP_27/`
+**Phần này mới hơn và được ưu tiên khi khác với phần bên dưới.** Từ mục "Đề tài" trở xuống là mô hình tháng 11
+(`bacap_pnc/`), giữ nguyên để làm baseline so sánh. Không sửa `bacap_pnc/` khi làm mô hình mới.
+
+Tài liệu gốc: Google Doc "Lab", các tab "Assumption and Notation", "Model Formulation" (công thức (1)–(17)), "Reference".
+Mô hình deterministic, time-invariant (không có chỉ số t), ô cầu cảng 10 m, bước 1 giờ, gán cẩu cụ thể,
+cẩu liền số nhau và không vượt nhau. Mục tiêu: min Σ_i (e_i − a_i).
+
+Ký hiệu, chú ý chỗ khác tháng 11:
+- **s_i = giờ bắt đầu làm hàng** (tháng 11: s_i là số ô tàu chiếm). l_i = ⌈LOA_i/10⌉ = số ô tàu chiếm.
+- **k ∈ K = cẩu cụ thể**; q ∈ Q_i = số cẩu được phép dùng (tháng 11: k là số cẩu, Q là tổng số cẩu).
+- **x_ij = 1: tàu i nằm trước tàu j dọc cầu cảng; y_ij = 1: tàu i xong rồi j mới bắt đầu** (tháng 11: x[i,u,t,k]).
+- P = năng suất cẩu (tháng 11: ρ). h_iq = ⌈W_i/(P·q)⌉. b_i = ô đầu tiên, e_i = giờ xong, r_iq, p_ik, f_i, g_i.
+- Không dùng: u, chỉ số t, vị trí mong muốn, trọng số ưu tiên tàu, phát thải.
+
+Giá trị đã chốt (nguồn ở tab "Parameter values"): P = 30 moves/giờ; d_QC = 35 m tâm đến tâm; q ≤ LOA_i/d_QC;
+số cẩu Feeder 1–2, Medium 2–4, Jumbo 4–6; d_ves theo LOA (≤200: 15 m, ≤300: 20 m, ≤370: 25 m, >370: 35 m),
+lấy số lớn hơn của hai tàu rồi làm tròn lên ô 10 m.
+
+Quy tắc: đây là nghiên cứu khoa học, **không tự đặt số liệu**; mọi số trong bài phải có nguồn, chưa có thì ghi "chưa có".
+`BACAP_27/data/test_3_vessels.csv` là số tự đặt, chỉ để kiểm code. Trước khi đổi công thức phải hỏi Bách và đổi cả trong Doc.
+Code dùng PuLP 4 + HiGHS (PuLP 4 khai báo biến bằng `m.add_variable(...)`, khác các bản cũ).
+
 ## Đề tài
 "Development and Performance Evaluation of a MILP Algorithm for the Berth Allocation and Quay Crane Assignment
 Problem (BACAP)", bản time-invariant. Báo cáo tuần cho lab của giáo sư.

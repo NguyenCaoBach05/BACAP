@@ -1,0 +1,4 @@
+pulp>=4,<5
+highspy
+typing_extensions
+matplotlib
